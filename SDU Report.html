@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDU ACTIVATION HUB - Edited</title>
+    <style>
+        :root {
+            --voda-red: #e60000;
+            --voda-grey: #f4f4f4;
+            --white: #ffffff;
+            --success-green: #28a745;
+            --warning-yellow: #ffc107;
+            --shadow-3d: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: var(--voda-grey); margin: 0; padding-bottom: 50px; }
+        header { background-color: var(--voda-red); color: var(--white); padding: 20px; text-align: center; font-size: 24px; font-weight: bold; }
+        
+        nav { display: flex; justify-content: center; background: white; border-bottom: 1px solid #ddd; margin-bottom: 20px; }
+        nav button { padding: 15px 25px; border: none; background: none; font-weight: bold; cursor: pointer; color: #666; font-size: 14px; }
+        nav button.active { color: var(--voda-red); border-bottom: 3px solid var(--voda-red); }
+
+        .container { width: 95%; max-width: 1250px; margin: auto; display: none; }
+        .container.active { display: block; }
+
+        .dash-title { margin: 25px 0 15px 0; font-weight: bold; color: var(--voda-red); font-size: 13px; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+        .dash-title::before { content: ""; width: 4px; height: 18px; background: var(--voda-red); display: inline-block; }
+
+        .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .card-3d { background: white; padding: 25px; border-radius: 15px; text-align: center; border-top: 5px solid var(--voda-red); box-shadow: var(--shadow-3d); }
+        .card-3d h3 { font-size: 11px; color: #777; margin: 0; text-transform: uppercase; }
+        .card-3d .val { font-size: 38px; font-weight: bold; margin: 15px 0; }
+        
+        .val-submission { color: var(--voda-red); }
+        .card-completed { border-top-color: var(--success-green); }
+        .val-completed { color: var(--success-green); }
+        .card-progress { border-top-color: var(--warning-yellow); }
+        .val-progress { color: var(--warning-yellow); }
+        .card-rejected { border-top-color: var(--voda-red); }
+        .val-rejected { color: var(--voda-red); }
+
+        .card-today { border-top-color: #333; }
+        .card-today .val { color: #333; }
+
+        .section-box { background: white; padding: 20px; border-radius: 12px; box-shadow: var(--shadow-3d); margin-bottom: 25px; }
+        table { width: 100%; border-collapse: collapse; }
+        th { color: var(--voda-red); padding: 12px; text-align: left; border-bottom: 2px solid #eee; font-size: 11px; }
+        td { padding: 12px; border-bottom: 1px solid #eee; font-size: 13px; }
+
+        .edit-row { cursor: pointer; transition: background 0.2s; }
+        .edit-row:hover { background: #fff5f5; }
+
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; align-items: end; }
+        input, select { padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; width: 100%; box-sizing: border-box; }
+        label { display: block; font-size: 10px; margin-bottom: 5px; font-weight: bold; color: #555; }
+        .btn-voda { background: var(--voda-red); color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+
+        .staff-item { display: flex; justify-content: space-between; padding: 15px; background: #fff; margin-bottom: 8px; border-radius: 8px; border: 1px solid #ddd; }
+        .del-btn { color: var(--voda-red); cursor: pointer; font-weight: bold; border: 1px solid var(--voda-red); padding: 4px 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+<header>SDU ACTIVATION HUB</header>
+
+<nav>
+    <button id="nav-main" class="active" onclick="showTab('main')">PERFORMANCE REPORT</button>
+    <button id="nav-staff" onclick="showTab('staff')">STAFF MANAGEMENT</button>
+</nav>
+
+<div id="mainPage" class="container active">
+    
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="dash-title">LIFETIME STATISTICS</div>
+        <input type="date" id="dateView" onchange="renderData()">
+    </div>
+    
+    <div class="dashboard">
+        <div class="card-3d"><h3>Total Fiber Submission</h3><div class="val val-submission" id="ltSub">0</div></div>
+        <div class="card-3d card-completed"><h3>Total Fiber Completed</h3><div class="val val-completed" id="ltComp">0</div></div>
+        <div class="card-3d card-progress"><h3>Total Fiber In Progress</h3><div class="val val-progress" id="ltProg">0</div></div>
+        <div class="card-3d card-rejected"><h3>Total Fiber Rejected</h3><div class="val val-rejected" id="ltRej">0</div></div>
+    </div>
+
+    <div class="dash-title">Selected Day Performance (Click staff to edit)</div>
+    <div class="dashboard">
+        <div class="card-3d card-today"><h3>Today Visits</h3><div class="val" id="dV">0</div></div>
+        <div class="card-3d card-today"><h3>Today Interested</h3><div class="val" id="dI">0</div></div>
+        <div class="card-3d card-today"><h3>Today Submission</h3><div class="val" id="dSub">0</div></div>
+    </div>
+
+    <div class="section-box">
+        <table>
+            <thead>
+                <tr>
+                    <th>Staff Name</th>
+                    <th>Visits</th>
+                    <th>Interested</th>
+                    <th>Submissions</th>
+                    <th>Completed</th>
+                    <th>Rejected</th>
+                    <th>Progress</th>
+                </tr>
+            </thead>
+            <tbody id="dataTableBody"></tbody>
+        </table>
+    </div>
+
+    <div class="section-box" style="border-left: 5px solid var(--voda-red); margin-top: 40px;">
+        <h4 id="formActionTitle" style="margin-top:0; color:var(--voda-red)">+ Add/Edit Daily Record</h4>
+        <form id="recordForm">
+            <div class="form-row">
+                <div><label>Date</label><input type="date" id="inDate" required></div>
+                <div><label>Staff</label><select id="staffSelect" required></select></div>
+                <div><label>Visits</label><input type="number" id="inV" value="0"></div>
+                <div><label>Int.</label><input type="number" id="inI" value="0"></div>
+                <div><label>Sub.</label><input type="number" id="inSub" value="0"></div>
+                <div><label>Comp.</label><input type="number" id="inComp" value="0"></div>
+                <div><label>Rej.</label><input type="number" id="inRej" value="0"></div>
+                <div><label>Prog.</label><input type="number" id="inProg" value="0"></div>
+                <button type="submit" class="btn-voda">SAVE DATA</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="staffPage" class="container">
+    <div class="section-box">
+        <h3>Staff Management</h3>
+        <div style="display:flex; gap:10px; margin-bottom: 20px;">
+            <input type="text" id="newStaff" placeholder="Full Name">
+            <button onclick="addStaff()" class="btn-voda">ADD STAFF</button>
+        </div>
+        <div id="staffList"></div>
+    </div>
+</div>
+
+<script>
+    let db = JSON.parse(localStorage.getItem('voda_v8_db')) || {};
+    let staff = JSON.parse(localStorage.getItem('voda_v8_staff')) || ["Sanjitta"];
+
+    function showTab(t) {
+        document.querySelectorAll('.container').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        document.getElementById(t+'Page').classList.add('active');
+        document.getElementById('nav-'+t).classList.add('active');
+        renderData();
+    }
+
+    function addStaff() {
+        let n = document.getElementById('newStaff').value.trim();
+        if(n && !staff.includes(n)) { staff.push(n); save(); document.getElementById('newStaff').value=''; }
+    }
+
+    function removeStaff(i) { if(confirm("Are you sure?")) { staff.splice(i,1); save(); } }
+
+    function save() {
+        localStorage.setItem('voda_v8_db', JSON.stringify(db));
+        localStorage.setItem('voda_v8_staff', JSON.stringify(staff));
+        renderData();
+    }
+
+    // وظيفة التعديل: تملأ النموذج ببيانات اليوم المختار للموظف
+    function editRecord(staffName) {
+        const date = document.getElementById('dateView').value;
+        if (db[date] && db[date][staffName]) {
+            const r = db[date][staffName];
+            document.getElementById('inDate').value = date;
+            document.getElementById('staffSelect').value = staffName;
+            document.getElementById('inV').value = r.v;
+            document.getElementById('inI').value = r.i;
+            document.getElementById('inSub').value = r.sub;
+            document.getElementById('inComp').value = r.c;
+            document.getElementById('inRej').value = r.r;
+            document.getElementById('inProg').value = r.p;
+            
+            // التركيز على النموذج
+            document.getElementById('recordForm').scrollIntoView({ behavior: 'smooth' });
+        } else {
+            // إذا لم تكن هناك بيانات لهذا اليوم، فقط اختر الموظف والتاريخ
+            document.getElementById('inDate').value = date;
+            document.getElementById('staffSelect').value = staffName;
+            document.getElementById('recordForm').reset();
+            document.getElementById('inDate').value = date;
+            document.getElementById('staffSelect').value = staffName;
+        }
+    }
+
+    document.getElementById('recordForm').onsubmit = (e) => {
+        e.preventDefault();
+        const d = document.getElementById('inDate').value;
+        const s = document.getElementById('staffSelect').value;
+        if(!db[d]) db[d] = {};
+        db[d][s] = {
+            v: parseInt(document.getElementById('inV').value) || 0,
+            i: parseInt(document.getElementById('inI').value) || 0,
+            sub: parseInt(document.getElementById('inSub').value) || 0,
+            c: parseInt(document.getElementById('inComp').value) || 0,
+            r: parseInt(document.getElementById('inRej').value) || 0,
+            p: parseInt(document.getElementById('inProg').value) || 0
+        };
+        save();
+        alert("Data saved successfully!");
+        e.target.reset();
+        document.getElementById('inDate').value = d;
+    };
+
+    function renderData() {
+        const selD = document.getElementById('dateView').value;
+        let ltC=0, ltS=0, ltR=0, ltP=0, dV=0, dI=0, dSub=0;
+        const tbody = document.getElementById('dataTableBody');
+        tbody.innerHTML = '';
+
+        staff.forEach(s => {
+            let sV=0, sI=0, sS=0, sC=0, sR=0, sP=0;
+            // حساب الإحصائيات الكلية
+            for(let date in db) {
+                const r = db[date][s];
+                if(r) {
+                    ltC+=r.c; ltS+=r.sub; ltR+=r.r; ltP+=r.p;
+                    if(date === selD) { 
+                        dV+=r.v; dI+=r.i; dSub+=r.sub; 
+                    }
+                    sV+=r.v; sI+=r.i; sS+=r.sub; sC+=r.c; sR+=r.r; sP+=r.p;
+                }
+            }
+            
+            // إضافة صف مع ميزة النقر للتعديل
+            tbody.innerHTML += `
+                <tr class="edit-row" onclick="editRecord('${s}')" title="Click to edit ${s} data for this date">
+                    <td><strong>${s}</strong></td>
+                    <td>${sV}</td><td>${sI}</td><td>${sS}</td><td>${sC}</td><td>${sR}</td><td>${sP}</td>
+                </tr>`;
+        });
+
+        document.getElementById('ltComp').innerText = ltC;
+        document.getElementById('ltSub').innerText = ltS;
+        document.getElementById('ltRej').innerText = ltR;
+        document.getElementById('ltProg').innerText = ltP;
+        document.getElementById('dV').innerText = dV;
+        document.getElementById('dI').innerText = dI;
+        document.getElementById('dSub').innerText = dSub;
+
+        const sel = document.getElementById('staffSelect');
+        sel.innerHTML = '<option value="">Select Staff...</option>';
+        staff.forEach(s => sel.innerHTML += `<option value="${s}">${s}</option>`);
+
+        const list = document.getElementById('staffList');
+        list.innerHTML = '';
+        staff.forEach((s, i) => {
+            list.innerHTML += `<div class="staff-item"><span>${s}</span><span class="del-btn" onclick="removeStaff(${i})">DELETE</span></div>`;
+        });
+    }
+
+    window.onload = () => {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('dateView').value = today;
+        document.getElementById('inDate').value = today;
+        renderData();
+    };
+</script>
+</body>
+</html>

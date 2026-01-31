@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vodafone Hub</title>
+    <style>
+        body, html { margin: 0; padding: 0; height: 100%; font-family: 'Arial', sans-serif; overflow: hidden; background: #111; }
+        
+        /* Home Page Layout */
+        #home-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #111; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; z-index: 1000;
+        }
+        
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { color: #e60000; font-size: 2.5rem; margin: 0; text-transform: uppercase; letter-spacing: 2px; font-weight: bold; }
+        .current-date { color: #888; font-size: 1.2rem; margin-top: 10px; font-weight: bold; }
+        
+        .menu-container { display: flex; gap: 25px; flex-wrap: wrap; justify-content: center; }
+        .card {
+            background: white; width: 260px; padding: 45px 20px; border-radius: 12px;
+            text-align: center; cursor: pointer; transition: 0.3s;
+            border-bottom: 8px solid #e60000;
+        }
+        .card:hover { transform: translateY(-8px); background: #f9f9f9; }
+        .card h2 { margin: 0; color: #000; font-size: 1.6rem; }
+        .card p { color: #666; margin-top: 10px; font-size: 0.9rem; }
+
+        /* Viewer Layout */
+        #app-wrapper { display: none; width: 100%; height: 100%; flex-direction: column; }
+        #app-frame { border: none; width: 100%; flex-grow: 1; }
+        
+        /* Navigation Bar - Modified to WHITE */
+        .navbar { 
+            background: #ffffff; /* الخلفية بيضاء */
+            padding: 10px; 
+            display: flex; 
+            justify-content: center; 
+            gap: 15px; 
+            border-bottom: 2px solid #ddd; /* خط رمادي خفيف للتحديد */
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); /* ظل خفيف */
+        }
+
+        .nav-btn { 
+            background: #f4f4f4; /* أزرار رمادية فاتحة */
+            color: #333; /* نص أسود */
+            border: 1px solid #ccc; 
+            padding: 10px 25px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 14px; 
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .nav-btn:hover { 
+            background: #e1e1e1; 
+            color: #000;
+        }
+
+        .nav-btn.active { 
+            background: #e60000; /* الزر النشط يظل أحمر */
+            color: white; 
+            border-color: #e60000;
+        }
+
+        /* Home Button Style */
+        .back-home { 
+            background: #333; /* زر الهوم أسود ليبرز */
+            color: #fff; 
+            border: none;
+        }
+        .back-home:hover {
+            background: #000;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="home-screen">
+        <div class="header">
+            <h1 id="main-title">Management Hub</h1>
+            <div id="display-date" class="current-date"></div>
+        </div>
+        
+        <div class="menu-container">
+            <div class="card" onclick="loadApp('SoHo leads.html', 'btn-soho')">
+                <h2>SoHo Leads</h2>
+                <p>Full Database & Reports</p>
+            </div>
+            <div class="card" onclick="loadApp('DSA-LGC.html', 'btn-dsa')">
+                <h2>DSA LGC</h2>
+                <p>Performance Tracking</p>
+            </div>
+            <div class="card" onclick="loadApp('SDU Report.html', 'btn-sdu')">
+                <h2>SDU Report</h2>
+                <p>Activation Management</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-wrapper">
+        <div class="navbar">
+            <button class="nav-btn back-home" onclick="goHome()">🏠 HOME</button>
+            <button id="btn-soho" class="nav-btn" onclick="loadApp('SoHo leads.html', 'btn-soho')">SoHo</button>
+            <button id="btn-dsa" class="nav-btn" onclick="loadApp('DSA-LGC.html', 'btn-dsa')">DSA LGC</button>
+            <button id="btn-sdu" class="nav-btn" onclick="loadApp('SDU Report.html', 'btn-sdu')">SDU Report</button>
+        </div>
+        <iframe id="app-frame" src=""></iframe>
+    </div>
+
+    <script>
+        const home = document.getElementById('home-screen');
+        const wrapper = document.getElementById('app-wrapper');
+        const frame = document.getElementById('app-frame');
+
+        function updateDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+            document.getElementById('display-date').innerText = now.toLocaleDateString('en-GB', options);
+        }
+
+        function loadApp(url, btnId) {
+            home.style.display = 'none';
+            wrapper.style.display = 'flex';
+            frame.src = url;
+
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            if(btnId) document.getElementById(btnId).classList.add('active');
+        }
+
+        function goHome() {
+            home.style.display = 'flex';
+            wrapper.style.display = 'none';
+            frame.src = '';
+            updateDate();
+        }
+
+        updateDate();
+    </script>
+</body>
+</html>
